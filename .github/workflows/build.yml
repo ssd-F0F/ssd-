@@ -23,13 +23,22 @@ jobs:
       - name: ツール確認/インストール
         run: |
           set -e
-          apt-get update && apt-get install -y git python3 make
+          apt-get update && apt-get install -y git python3 make cmake build-essential
           export DEVKITPRO=/opt/devkitpro
           export DEVKITARM=$DEVKITPRO/devkitARM
           export CTRULIB=$DEVKITPRO/libctru
           export CTRPFLIB=$DEVKITPRO/libctrpf
           export PATH=$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH
-          dkp-pacman -S --needed --noconfirm 3ds-dev 3gxtool libctrpf
+          printf '\n[thepixellizeross-lib]\nSigLevel = Optional TrustAll\nServer = https://thepixellizeross.gitlab.io/packages/any\n' >> $DEVKITPRO/pacman/etc/pacman.conf
+          dkp-pacman -Sy --needed --noconfirm libctrpf
+          git clone https://gitlab.com/thepixellizeross/3gxtool.git /tmp/3gxtool
+          cd /tmp/3gxtool
+          git checkout 57e3160ab72d8533a2f0601efdc8a149b4825ea5
+          git submodule update --init --recursive --depth 1
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j"$(nproc)"
+          install -m 755 "$(find build -maxdepth 2 -type f -name 3gxtool | head -1)" $DEVKITPRO/tools/bin/3gxtool
+          cd "$GITHUB_WORKSPACE"
           test -x "$DEVKITARM/bin/arm-none-eabi-g++"
           test -x "$DEVKITPRO/tools/bin/3gxtool"
 
