@@ -8,6 +8,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container: devkitpro/devkitarm:latest
+    env:
+      DEVKITPRO: /opt/devkitpro
+      DEVKITARM: /opt/devkitpro/devkitARM
+      CTRULIB: /opt/devkitpro/libctru
+      CTRPFLIB: /opt/devkitpro/libctrpf
+      PATH: /opt/devkitpro/devkitARM/bin:/opt/devkitpro/tools/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     defaults:
       run:
         working-directory: MH4G3gx
@@ -18,8 +24,14 @@ jobs:
         run: |
           set -e
           apt-get update && apt-get install -y git python3 make
-          test -x "$(command -v arm-none-eabi-g++)"
-          test -x "$(command -v 3gxtool)"
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=$DEVKITPRO/devkitARM
+          export CTRULIB=$DEVKITPRO/libctru
+          export CTRPFLIB=$DEVKITPRO/libctrpf
+          export PATH=$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH
+          dkp-pacman -S --needed --noconfirm 3ds-dev 3gxtool libctrpf
+          test -x "$DEVKITARM/bin/arm-none-eabi-g++"
+          test -x "$DEVKITPRO/tools/bin/3gxtool"
 
       - name: チートファイルから cheat_data を再生成
         run: python3 tools/convert.py cheats/000400000011D700.txt source
