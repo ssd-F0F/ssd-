@@ -1,0 +1,60 @@
+name: build-3gx
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    defaults:
+      run:
+        working-directory: MH4G3gx
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ツール確認/インストール
+        run: |
+          set -e
+          apt-get update && apt-get install -y git python3 make
+          dkp-pacman -Syu --noconfirm
+          dkp-pacman -S --noconfirm 3ds-dev 3gxtool
+          test -x "$(command -v arm-none-eabi-g++)"
+          test -x "$(command -v 3gxtool)"
+
+      - name: チートファイルから cheat_data を再生成
+        run: python3 tools/convert.py cheats/000400000011D700.txt source
+
+      - name: PC上でインタプリタをテスト
+        run: |
+          set -e
+          g++ -std=c++11 -I source tests/test_gateway.cpp source/gateway.cpp source/cheat_data.cpp -o /tmp/gwtest
+          /tmp/gwtest
+
+      - name: CTRPluginFramework テンプレートを取得して自作ソースを重ねる
+        run: |
+          set -e
+          git clone https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate.git /tmp/tpl
+          cd /tmp/tpl
+          git checkout 4ce57755ff7493203c80b74916d81855f41c1
+          SRCDIR=$(ls -d Sources source 2>/dev/null | head -1)
+          test -n "$SRCDIR"
+          rm -f "$SRCDIR"/*.cpp "$SRCDIR"/*.hpp
+          cp "$GITHUB_WORKSPACE/MH4G3gx/source/"* "$SRCDIR"/
+
+      - name: ビルド
+        run: |
+          set -e
+          cd /tmp/tpl
+          make -j2
+          GX_FILE=$(find /tmp/tpl -maxdepth 1 -type f -name '*.3gx' | head -1)
+          test -n "$GX_FILE"
+          cp "$GX_FILE" "$GITHUB_WORKSPACE/MH4G3gx/MH4G3GX.3gx"
+
+      - name: 成果物をアップロード
+        uses: actions/upload-artifact@v4
+        with:
+          name: MH4G3GX
+          path: MH4G3gx/MH4G3GX.3gx
+          if-no-files-found: error
