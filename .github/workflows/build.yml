@@ -29,7 +29,14 @@ jobs:
           export CTRULIB=$DEVKITPRO/libctru
           export CTRPFLIB=$DEVKITPRO/libctrpf
           export PATH=$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH
-          printf '\n[thepixellizeross-lib]\nSigLevel = Optional TrustAll\nServer = https://thepixellizeross.gitlab.io/packages/any\n' >> $DEVKITPRO/pacman/etc/pacman.conf
+          cat > $DEVKITPRO/pacman/etc/pacman.conf <<'EOF'
+          [options]
+          SigLevel = Optional TrustAll
+          LocalFileSigLevel = Optional TrustAll
+          [thepixellizeross-lib]
+          SigLevel = Optional TrustAll
+          Server = https://thepixellizeross.gitlab.io/packages/any
+          EOF
           dkp-pacman -Sy --needed --noconfirm libctrpf
           git clone https://gitlab.com/thepixellizeross/3gxtool.git /tmp/3gxtool
           cd /tmp/3gxtool
