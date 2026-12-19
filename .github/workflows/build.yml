@@ -63,7 +63,7 @@ jobs:
           set -e
           git clone https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate.git /tmp/tpl
           cd /tmp/tpl
-          git checkout 4ce57755ff7493203c80b74916d81855f41c1
+          git checkout 4ce57755ff7493203c80b74916d81855f37f41c1
           SRCDIR=$(ls -d Sources source 2>/dev/null | head -1)
           test -n "$SRCDIR"
           rm -f "$SRCDIR"/*.cpp "$SRCDIR"/*.hpp
